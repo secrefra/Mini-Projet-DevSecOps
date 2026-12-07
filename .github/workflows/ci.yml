@@ -167,9 +167,21 @@ jobs:
     name: 3b. sca (Trivy fs)
     needs: build-test
     runs-on: ubuntu-latest
+    env:
+      TRIVY_OFFLINE_SCAN: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21 (cache Maven)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+
+      - name: Remplir le cache Maven local (~/.m2)
+        run: mvn -B -q dependency:resolve
 
       - name: Trivy fs - rapport complet
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
