@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments :: head('Créer un compte')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container narrow">
+    <h1>Créer un compte</h1>
+    <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <label for="username">Nom d'utilisateur</label>
+        <input id="username" type="text" th:field="*{username}" autocomplete="username" maxlength="30">
+        <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+
+        <label for="password">Mot de passe (12 caractères minimum, avec majuscule, minuscule et chiffre)</label>
+        <input id="password" type="password" th:field="*{password}" autocomplete="new-password" maxlength="128">
+        <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+        <label for="confirmPassword">Confirmer le mot de passe</label>
+        <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" maxlength="128">
+        <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+        <p class="field-error" th:if="${#fields.hasErrors('passwordConfirmed')}" th:errors="*{passwordConfirmed}"></p>
+
+        <button type="submit">Créer le compte</button>
+    </form>
+</main>
+</body>
+</html>

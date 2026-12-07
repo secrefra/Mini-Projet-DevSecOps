@@ -1,0 +1,12 @@
+# Fichiers exclus du contexte de build Docker (image plus petite, pas de fuite de secrets)
+.git
+.github
+.idea
+.vscode
+target
+docs
+monitoring
+deploy
+*.md
+.env
+.env.*

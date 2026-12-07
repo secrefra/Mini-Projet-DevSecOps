@@ -1,0 +1,63 @@
+# ============================================================
+# Déploiement de SecureTask : application + PostgreSQL
+# Seuls les mots de passe viennent du fichier .env (non commité).
+# Lancement (depuis la racine du projet) :
+#   docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
+# ============================================================
+name: securetask
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: securetask
+      POSTGRES_USER: securetask
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data     # données conservées entre deux redémarrages
+    ports:
+      - "127.0.0.1:5432:5432"                # accessible uniquement depuis ton PC
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securetask -d securetask"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  app:
+    image: securetask:latest
+    build:
+      context: ..                            # construit l'image à partir du Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy           # attend que PostgreSQL soit prêt
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/securetask
+      DB_USERNAME: securetask
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}    # facultatif : sans lui, aucun admin n'est créé
+    ports:
+      - "8080:8080"                          # application
+      - "127.0.0.1:8081:8081"                # Actuator : uniquement en local
+    read_only: true                          # système de fichiers en lecture seule
+    tmpfs:
+      - /tmp                                 # seul dossier inscriptible (Tomcat en a besoin)
+    security_opt:
+      - no-new-privileges:true               # empêche toute élévation de privilèges
+    cap_drop:
+      - ALL                                  # aucune capacité Linux superflue
+    networks:
+      - backend
+      - monitoring
+
+volumes:
+  db-data:
+
+networks:
+  backend:
+  monitoring:
+    name: securetask-monitoring              # réseau partagé avec Prometheus (étape 11)

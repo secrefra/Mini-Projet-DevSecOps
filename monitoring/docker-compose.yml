@@ -1,0 +1,51 @@
+# ============================================================
+# Supervision (TP4) : Prometheus + Grafana
+# Prérequis : l'application tourne (deploy/docker-compose.yml),
+# elle a créé le réseau partagé "securetask-monitoring".
+# Lancement (depuis la racine du projet) :
+#   docker compose --env-file .env -f monitoring/docker-compose.yml up -d
+# ============================================================
+name: securetask-monitoring
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0              # version fixée (pas "latest")
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"                   # accessible uniquement depuis ton PC
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD manquant dans .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro   # source de données + dashboards automatiques
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3001:3000"                   # Grafana sur http://localhost:3001 (comme le TP4)
+    depends_on:
+      - prometheus
+    networks:
+      - monitoring
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  monitoring:
+    name: securetask-monitoring
+    external: true                              # réseau créé par l'application

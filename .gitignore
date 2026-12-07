@@ -1,0 +1,24 @@
+# --- Maven ---
+target/
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# --- Système ---
+.DS_Store
+Thumbs.db
+
+# --- Secrets : ne JAMAIS committer ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+
+# --- Logs et rapports locaux ---
+*.log
+reports/

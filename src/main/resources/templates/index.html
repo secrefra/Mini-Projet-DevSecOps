@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments :: head('Accueil')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <h1>Bienvenue sur SecureTask</h1>
+    <p>Un gestionnaire de tâches simple, construit et livré avec un pipeline DevSecOps.</p>
+    <p>
+        <a class="button" th:href="@{/login}">Se connecter</a>
+        <a class="button secondary" th:href="@{/register}">Créer un compte</a>
+    </p>
+</main>
+</body>
+</html>

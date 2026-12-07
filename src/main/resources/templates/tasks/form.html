@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments :: head(${taskId == null} ? 'Nouvelle tâche' : 'Modifier la tâche')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container narrow">
+    <h1 th:text="${taskId == null} ? 'Nouvelle tâche' : 'Modifier la tâche'">Tâche</h1>
+    <form th:action="${taskId == null} ? @{/tasks} : @{/tasks/{id}(id=${taskId})}" th:object="${form}" method="post" novalidate>
+        <label for="title">Titre</label>
+        <input id="title" type="text" th:field="*{title}" maxlength="100">
+        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+
+        <label for="description">Description</label>
+        <textarea id="description" th:field="*{description}" maxlength="1000" rows="4"></textarea>
+        <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+
+        <label for="priority">Priorité</label>
+        <select id="priority" th:field="*{priority}">
+            <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">MEDIUM</option>
+        </select>
+
+        <label for="status">Statut</label>
+        <select id="status" th:field="*{status}">
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">TODO</option>
+        </select>
+
+        <label for="dueDate">Échéance</label>
+        <input id="dueDate" type="date" th:field="*{dueDate}">
+
+        <button type="submit">Enregistrer</button>
+        <a class="button secondary" th:href="@{/tasks}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>

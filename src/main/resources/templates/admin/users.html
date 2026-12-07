@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments :: head('Administration')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <h1>Comptes utilisateurs</h1>
+    <table>
+        <thead>
+        <tr><th>Id</th><th>Nom</th><th>Rôle</th><th>Créé le</th><th>Tâches</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id}">1</td>
+            <td th:text="${u.username}">alice</td>
+            <td th:text="${u.role}">USER</td>
+            <td th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+            <td th:text="${u.taskCount}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

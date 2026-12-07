@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments :: head('Mes tâches')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <div class="title-row">
+        <h1>Mes tâches</h1>
+        <a class="button" th:href="@{/tasks/new}">Nouvelle tâche</a>
+    </div>
+    <p class="alert success" th:if="${message}" th:text="${message}"></p>
+    <p th:if="${#lists.isEmpty(tasks)}">Aucune tâche pour le moment.</p>
+    <table th:unless="${#lists.isEmpty(tasks)}">
+        <thead>
+        <tr>
+            <th>Titre</th><th>Priorité</th><th>Statut</th><th>Échéance</th><th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="task : ${tasks}" th:classappend="${task.status.name() == 'DONE'} ? 'done'">
+            <td>
+                <!-- th:text échappe le HTML : un titre contenant <script> s'affiche comme du texte -->
+                <strong th:text="${task.title}">Titre</strong>
+                <div class="muted" th:if="${task.description}" th:text="${task.description}">Description</div>
+            </td>
+            <td><span class="badge" th:classappend="${'p-' + task.priority.name().toLowerCase()}" th:text="${task.priority}">MEDIUM</span></td>
+            <td th:text="${task.status}">TODO</td>
+            <td th:text="${task.dueDate != null} ? ${#temporals.format(task.dueDate, 'dd/MM/yyyy')} : '—'">—</td>
+            <td class="actions">
+                <a th:href="@{/tasks/{id}/edit(id=${task.id})}">Modifier</a>
+                <form th:if="${task.status.name() != 'DONE'}" th:action="@{/tasks/{id}/complete(id=${task.id})}" method="post" class="inline">
+                    <button type="submit" class="link">Terminer</button>
+                </form>
+                <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post" class="inline">
+                    <button type="submit" class="link danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

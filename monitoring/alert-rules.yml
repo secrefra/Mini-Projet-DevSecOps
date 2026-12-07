@@ -1,0 +1,42 @@
+# Règles d'alerte : visibles dans Prometheus (menu Alerts) et dans Grafana
+groups:
+  - name: securetask
+    rules:
+      - alert: SecureTaskDown
+        expr: up{job="securetask"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SecureTask ne répond plus"
+          description: "Prometheus n'arrive plus à lire les métriques depuis plus d'une minute."
+
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="securetask", status=~"5.."}[5m]))
+            / clamp_min(sum(rate(http_server_requests_seconds_count{job="securetask"}[5m])), 1e-9) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Plus de 5 % d'erreurs 5xx"
+          description: "Le taux d'erreurs serveur dépasse 5 % depuis 5 minutes."
+
+      - alert: BruteForceSuspected
+        expr: increase(securetask_logins_total{result="failure"}[5m]) > 10
+        labels:
+          severity: critical
+        annotations:
+          summary: "Attaque par force brute possible"
+          description: "Plus de 10 échecs de connexion en 5 minutes ({{ $value | humanize }})."
+
+      - alert: HighHeapUsage
+        expr: |
+          sum(jvm_memory_used_bytes{job="securetask", area="heap"})
+            / sum(jvm_memory_max_bytes{job="securetask", area="heap"}) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mémoire JVM (heap) utilisée à plus de 90 %"
+          description: "Risque de saturation mémoire de l'application."

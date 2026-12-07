@@ -1,0 +1,19 @@
+# Configuration Prometheus : quoi collecter, à quelle fréquence, quelles alertes évaluer
+global:
+  scrape_interval: 15s          # collecte toutes les 15 secondes
+  evaluation_interval: 15s      # évaluation des règles d'alerte toutes les 15 secondes
+
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+scrape_configs:
+  - job_name: securetask
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["app:8081"]   # nom du service Docker + port Actuator, via le réseau partagé
+        labels:
+          env: local
+
+  - job_name: prometheus        # Prometheus se surveille lui-même
+    static_configs:
+      - targets: ["localhost:9090"]

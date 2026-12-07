@@ -1,0 +1,21 @@
+# Configuration utilisée uniquement par les tests : base H2 en mémoire (mode PostgreSQL)
+spring:
+  datasource:
+    url: jdbc:h2:mem:securetask;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+management:
+  server:
+    port: ""            # dans les tests, Actuator reste sur le même port que l'application
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+app:
+  admin:
+    username: admin
+    password: AdminTest-Pass123

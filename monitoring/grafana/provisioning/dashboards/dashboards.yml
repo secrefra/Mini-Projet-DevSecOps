@@ -1,0 +1,9 @@
+# Charge automatiquement les dashboards JSON du dossier /var/lib/grafana/dashboards
+apiVersion: 1
+providers:
+  - name: securetask
+    folder: SecureTask
+    type: file
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards
