@@ -23,6 +23,8 @@ on:
     - cron: "0 6 * * 1"        # chaque lundi à 6 h UTC : nouvelles CVE sur un code inchangé
   workflow_dispatch:           # bouton "Run workflow" dans l'onglet Actions
 
+
+# Moindre privilège : le jeton GITHUB_TOKEN ne peut que lire le code,
 # Moindre privilège : le jeton GITHUB_TOKEN ne peut que lire le code,
 # chaque job ajoute uniquement les droits dont il a besoin.
 permissions:
